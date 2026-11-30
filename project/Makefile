@@ -5,12 +5,14 @@ LDLIBS = -lm
 # stop the program (instead of printing and going on), so a problem fails the test.
 SAN    = -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g
 
-SRCS   = main.c sensor.c fsm.c store.c aux.c report.c status.c bits.c iom361_r4.c
+# Every source file but main.c (test_clock.c brings its own copy of main.c)
+MODULES = sensor.c fsm.c store.c aux.c report.c status.c bits.c scenario.c iom361_r4.c
+SRCS   = main.c $(MODULES)
 OBJS   = $(SRCS:.c=.o)
-HDRS   = sensor.h fsm.h store.h aux.h report.h status.h bits.h iom361_r4.h
+HDRS   = sensor.h fsm.h store.h aux.h report.h status.h bits.h scenario.h iom361_r4.h
 
 # One line per unit test program; each step adds its own
-UNIT_TESTS = tests/test_status tests/test_fsm tests/test_sensor tests/test_aux tests/test_store tests/test_report
+UNIT_TESTS = tests/test_status tests/test_fsm tests/test_sensor tests/test_aux tests/test_store tests/test_report tests/test_clock
 
 all: microwave
 
@@ -37,6 +39,9 @@ report.o: report.c report.h store.h sensor.h fsm.h
 
 status.o: status.c status.h bits.h fsm.h
 	$(CC) $(CFLAGS) -c status.c -o status.o
+
+scenario.o: scenario.c scenario.h
+	$(CC) $(CFLAGS) -c scenario.c -o scenario.o
 
 bits.o: bits.c bits.h
 	$(CC) $(CFLAGS) -c bits.c -o bits.o
@@ -67,6 +72,10 @@ tests/test_store: tests/test_store.c tests/check.h store.c store.h sensor.h fsm.
 
 tests/test_report: tests/test_report.c tests/check.h report.c report.h store.c store.h sensor.h fsm.h
 	$(CC) $(CFLAGS) $(SAN) tests/test_report.c report.c store.c -o tests/test_report $(LDLIBS)
+
+# Includes main.c; -DTESTING leaves main.c's main() out
+tests/test_clock: tests/test_clock.c tests/check.h $(SRCS) $(HDRS)
+	$(CC) $(CFLAGS) $(SAN) -DTESTING tests/test_clock.c $(MODULES) -o tests/test_clock $(LDLIBS)
 
 test: microwave tests/microwave_san $(UNIT_TESTS)
 	sh tests/run_tests.sh tests/microwave_san $(UNIT_TESTS)

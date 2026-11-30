@@ -134,6 +134,32 @@ Each one is tested in `tests/test_fsm.c`, under the same words.
 13. **Exactly 90.0 C is not overheated** (the rule says "above").
 14. **The time cap**: ADD_30 at 600 stays at 600 (no error).
 
+## The program: trace, median, run length
+
+`main.c` replays a scenario one tick at a time, ticks 0 to the **last tick in
+the file** (to run longer, a scenario adds a final line). Each tick: set the
+sensor and switches from the scenario, clock = start + tick, read the sensor
+and the switch register, `oven_step`, write `LEDS_REG` and `RGB_LED_REG`, pack
+the status word, store the record, add the temperature to the sorted array.
+
+Trace mode prints one line per tick: the sheet's fields, plus `left`, the
+cooking ticks remaining:
+
+```
+2026-10-06 08:00:46 state=COOKING temp=60.0 rh=50.0 leds=0x3 status=0x0000003A left=29
+```
+
+After the last tick, trace mode prints the median from the sorted array and
+the position where binary search found it (its first copy), out of how many:
+
+```
+median temp=60.0, found at position 0 of 61 readings
+```
+
+`--report` mode prints only the report (no trace, no median).
+
+The scenario file is read by `scenario.c`, copied unchanged from HW6.
+
 ## Status word
 
 | Bits  | Field                       |

@@ -8,6 +8,8 @@ second structure S5 (sorted dynamic array + binary search), report Q4
 
 ```
 make          # builds ./microwave
+./microwave scenarios/NAME.txt            # trace, one line per tick, then the median
+./microwave scenarios/NAME.txt --report   # only the report
 make test     # builds and runs every test, ends with "N passed, M failed"
 make clean    # removes everything that was built
 ```
@@ -23,7 +25,8 @@ make clean    # removes everything that was built
 | `bits.h` / `bits.c` | `get_field` / `set_field`, copied unchanged from HW1 | done (step 1) |
 | `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | done (step 4) |
 | `report.h` / `report.c` | anomalies: temperature rose more than 3.0 C since the previous reading | done (step 6a) |
-| `main.c` | scenario replay loop, clock, trace, `--report` mode | step 6 |
+| `main.c` | scenario replay loop, clock, trace, median, `--report` mode | done (step 6b) |
+| `scenario.h` / `scenario.c` | reads scenario files, copied unchanged from HW6 | done (step 6b) |
 | `iom361_r4.h` / `iom361_r4.c` | hardware model, **do not change** | given |
 | `tests/check.h` | the `check()` helper every test uses | done (step 1) |
 | `tests/run_tests.sh` | runs every test and prints one total line | done (step 1) |
@@ -33,6 +36,7 @@ make clean    # removes everything that was built
 | `tests/test_aux.c` | unit tests for the sorted array | done (step 4) |
 | `tests/test_store.c` | unit tests for `record_compare` and the tree | done (step 5) |
 | `tests/test_report.c` | unit tests for the report | done (step 6a) |
+| `tests/test_clock.c` | unit tests for the clock; includes `main.c`, built with `-DTESTING` | done (step 6b) |
 | `scenarios/` | 7 scenario files, each with expected output | step 6 |
 
 ## Progress (target: done by 11:59 pm Sun Nov 29)
@@ -45,8 +49,8 @@ make clean    # removes everything that was built
 | 4 | `aux.c` sorted dynamic array | done, 29 tests pass (102 in all) |
 | 5 | the tree inside `store.c` | done, 28 tests pass (130 in all) |
 | 6a | `report.c` | done, 8 tests pass (138 in all) |
-| 6b | `main.c`: replay, clock, trace, `--report` | next |
-| 6c | the 7 scenario files and their expected output | |
+| 6b | `main.c`: replay, clock, trace, `--report` | done, 8 tests pass (146 in all) |
+| 6c | the 7 scenario files and their expected output | next |
 | last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | |
 
 ## How the tests work
@@ -97,6 +101,12 @@ Each step adds its own unit test, and one name to `UNIT_TESTS` in the `Makefile`
   scenario 6 checks the exact text.
 - **The time formatting helper is copied** into `report.c` and `main.c`
   instead of a shared clock module.
+- **Scenario files are read by HW6's `scenario.c`**, copied unchanged.
+- **The clock tests include `main.c`**: `main()` is inside `#ifndef TESTING`,
+  and `tests/test_clock.c` is built with `-DTESTING`, so it can call `main.c`'s
+  own `clock_at` and `format_time`.
+- **Trace line**: the sheet's fields plus `left=N`, then a median line at the end.
+- **A run lasts until the last tick in the scenario file.**
 - **Unit tests come with each step**, not all at the end.
 - **State machine decisions** (event order, START with the door open, overheat
   in every state, and so on) are in `SPEC.md`, under "Decisions where the rules
