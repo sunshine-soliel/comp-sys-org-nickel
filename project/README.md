@@ -18,8 +18,7 @@ make clean    # removes everything that was built
 |---|---|---|
 | `sensor.h` / `sensor.c` | `reading_t`; reads TEMP_REG and HUMID_REG, converts, rounds to 0.1 | done (steps 1, 3) |
 | `fsm.h` / `fsm.c` | states, events, transition table, `fsm_next()`; turns switches and temperature into events (`oven_step`); LEDs and RGB colors | done (step 2) |
-| `store.h` | `record_t` and the store functions (opaque type) | done (step 1) |
-| `store.c` | the binary search tree inside | step 5 |
+| `store.h` / `store.c` | `record_t`; opaque BST of records by timestamp, rebuilt balanced when too tall | done (steps 1, 5) |
 | `status.h` / `status.c` | pack and unpack the 32-bit status word | done (step 1) |
 | `bits.h` / `bits.c` | `get_field` / `set_field`, copied unchanged from HW1 | done (step 1) |
 | `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | done (step 4) |
@@ -32,6 +31,7 @@ make clean    # removes everything that was built
 | `tests/test_fsm.c` | unit tests for the state machine: every rule and every decision in `SPEC.md` | done (step 2) |
 | `tests/test_sensor.c` | unit tests for the sensor conversion | done (step 3) |
 | `tests/test_aux.c` | unit tests for the sorted array | done (step 4) |
+| `tests/test_store.c` | unit tests for `record_compare` and the tree | done (step 5) |
 | `scenarios/` | 7 scenario files, each with expected output | step 6 |
 
 ## Progress (target: done by 11:59 pm Sun Nov 29)
@@ -42,8 +42,8 @@ make clean    # removes everything that was built
 | 2 | `fsm.c` and its transition table | done, 50 tests pass (55 in all) |
 | 3 | `sensor.c` (ported from HW6) | done, 18 tests pass (73 in all) |
 | 4 | `aux.c` sorted dynamic array | done, 29 tests pass (102 in all) |
-| 5 | the tree inside `store.c` | next |
-| 6 | `report.c`, `main.c` replay, scenarios, `make test` passes | |
+| 5 | the tree inside `store.c` | done, 28 tests pass (130 in all) |
+| 6 | `report.c`, `main.c` replay, scenarios, `make test` passes | next |
 | last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | |
 
 ## How the tests work
@@ -63,6 +63,11 @@ Each step adds its own unit test, and one name to `UNIT_TESTS` in the `Makefile`
 - **State numbers**: IDLE 0, SET 1, COOKING 2, PAUSED 3, DONE 4 (fit in 3 bits).
 - **Status word module**: its own `status.[ch]`, so it can be tested alone.
 - **No temporary array store**: `store.c` gets the tree directly in step 5.
+- **The tree starts from HW8's `bst.c`**: same node struct, insert loop,
+  destroy and height helpers.
+- **Shape fix: rebuild when too tall.** If an insert lands deeper than twice the
+  best possible height, the tree is rebuilt balanced from an in-order walk.
+  100 records in order: height 8. Details in `SPEC.md`.
 - **`store_insert` rejects a duplicate timestamp** (returns -1): timestamps
   are unique, so a duplicate means a bug in main.
 - **`store_find` takes a `time_t`**, builds a temporary record, and compares with

@@ -158,7 +158,38 @@ Example: COOKING with MAGNETRON, LAMP and time left = `0x0000003A`.
 
 ## record_t, and the shape of the tree
 
-TODO (step 5)
+```c
+typedef struct {
+    reading_t   reading;   // timestamp (the key), temperature, humidity
+    fsm_state_t state;     // the state at that moment
+    uint32_t    status;    // the packed status word
+} record_t;
+```
+
+The store is a binary search tree ordered by `reading.t`, compared in one
+function, `record_compare` (-1 earlier, 0 same, 1 later). It keeps its own
+copy of every record. A second record with the same timestamp is refused.
+
+**What timestamp order does to the tree.** Every new timestamp is later than
+all the others, so every insert goes right of the last node, and a plain BST
+becomes a chain: height n, and find and insert cost O(n) instead of O(log n).
+HW8 showed it: 1023 sorted keys gave height 1023 (shuffled: 22).
+
+**What I did about it: rebuild when too tall.** Insert counts the depth of the
+new node on its way down. If that depth is more than twice the best possible
+height for the count (the best height is the number of bits in n: 7 for 100
+records), `store.c` rebuilds the whole tree balanced: an in-order walk puts the
+node pointers in an array (sorted, because the walk is in order), the middle
+node becomes the root, and each half is built the same way. The nodes are
+reused, so nothing is copied or freed.
+
+- 100 records in timestamp order: height 8 (best 7, plain BST 100).
+- 1000 records in timestamp order: height 18 (best 10, plain BST 1000).
+- The height never passes 2 × the best, so find stays O(log n).
+- A rebuild costs O(n), but after one the tree is perfect, and it takes about
+  log n more inserts in order before the next. This is simpler than an AVL
+  tree (no rotations) and uses only what HW8 already had: an in-order walk
+  and the idea of building from the middle of a sorted array.
 
 ## How the sorted array stays sorted, and why
 
