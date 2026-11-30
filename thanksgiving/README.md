@@ -1,0 +1,3 @@
+# Thanksgiving contest: who gets the last slice of pie?
+
+I chose a binary tree in seating order with a count of seated guests per node (the same nodes form a circular singly linked list when k ≤ 24, where walking a few neighbors is faster), optimizing for the best balance: each node stores the name's byte offset in the input file instead of a copy, so it is 24 bytes, the smallest malloc chunk (32 MB for 1,000,000 guests, as lean as a list), while any k takes about 20 steps per guest. I gave up some speed to the `pread` that reads each name back (about 0.3 s on a million guests), and the trick needs stdin to be a file; from a pipe, names are copied into the nodes.
