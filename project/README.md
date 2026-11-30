@@ -18,42 +18,28 @@ make clean    # removes everything that was built
 
 | File | What it does | Status |
 |---|---|---|
-| `sensor.h` / `sensor.c` | `reading_t`; reads TEMP_REG and HUMID_REG, converts, rounds to 0.1 | done (steps 1, 3) |
-| `fsm.h` / `fsm.c` | states, events, transition table, `fsm_next()`; turns switches and temperature into events (`oven_step`); LEDs and RGB colors | done (step 2) |
-| `store.h` / `store.c` | `record_t`; opaque BST of records by timestamp, rebuilt balanced when too tall | done (steps 1, 5) |
-| `status.h` / `status.c` | pack and unpack the 32-bit status word | done (step 1) |
-| `bits.h` / `bits.c` | `get_field` / `set_field`, copied unchanged from HW1 | done (step 1) |
-| `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | done (step 4) |
-| `report.h` / `report.c` | anomalies: temperature rose more than 3.0 C since the previous reading | done (step 6a) |
-| `main.c` | scenario replay loop, clock, trace, median, `--report` mode | done (step 6b) |
-| `scenario.h` / `scenario.c` | reads scenario files, copied unchanged from HW6 | done (step 6b) |
+| `sensor.h` / `sensor.c` | `reading_t`; reads TEMP_REG and HUMID_REG, converts, rounds to 0.1 | done |
+| `fsm.h` / `fsm.c` | states, events, transition table, `fsm_next()`; turns switches and temperature into events (`oven_step`); LEDs and RGB colors | done |
+| `store.h` / `store.c` | `record_t`; opaque BST of records by timestamp, rebuilt balanced when too tall | done |
+| `status.h` / `status.c` | pack and unpack the 32-bit status word | done |
+| `bits.h` / `bits.c` | `get_field` / `set_field`, copied unchanged from HW1 | done |
+| `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | done |
+| `report.h` / `report.c` | anomalies: temperature rose more than 3.0 C since the previous reading | done |
+| `main.c` | scenario replay loop, clock, trace, median, `--report` mode | done |
+| `scenario.h` / `scenario.c` | reads scenario files, copied unchanged from HW6 | done |
 | `iom361_r4.h` / `iom361_r4.c` | hardware model, **do not change** | given |
-| `tests/check.h` | the `check()` helper every test uses | done (step 1) |
-| `tests/run_tests.sh` | runs every test and prints one total line | done (step 1) |
-| `tests/test_status.c` | unit tests for the status word | done (step 1) |
-| `tests/test_fsm.c` | unit tests for the state machine: every rule and every decision in `SPEC.md` | done (step 2) |
-| `tests/test_sensor.c` | unit tests for the sensor conversion | done (step 3) |
-| `tests/test_aux.c` | unit tests for the sorted array | done (step 4) |
-| `tests/test_store.c` | unit tests for `record_compare` and the tree | done (step 5) |
-| `tests/test_report.c` | unit tests for the report | done (step 6a) |
-| `tests/test_clock.c` | unit tests for the clock; includes `main.c`, built with `-DTESTING` | done (step 6b) |
+| `tests/check.h` | the `check()` helper every test uses | done |
+| `tests/run_tests.sh` | runs every test and prints one total line | done |
+| `tests/test_status.c` | unit tests for the status word | done |
+| `tests/test_fsm.c` | unit tests for the state machine: every rule and every decision in `SPEC.md` | done |
+| `tests/test_sensor.c` | unit tests for the sensor conversion | done |
+| `tests/test_aux.c` | unit tests for the sorted array | done |
+| `tests/test_store.c` | unit tests for `record_compare` and the tree | done |
+| `tests/test_report.c` | unit tests for the report | done |
+| `tests/test_clock.c` | unit tests for the clock; includes `main.c`, built with `-DTESTING` | done |
 | `SPEC.md` | every answer the sheet asks for | done |
 | `AI_USAGE.md` | which AI tools were used, for what, and what they got wrong | drafted |
-| `scenarios/` | 11 scenario files (the 7 required + 6_report_none + 3 extras), each with `.trace` or `.report` | done (step 6c) |
-
-## Progress (target: done by 11:59 pm Sun Nov 29)
-
-| Step | What | Status |
-|---|---|---|
-| 1 | Interfaces: `reading_t`, `record_t`, `store.h`, status word | done, 5 tests pass |
-| 2 | `fsm.c` and its transition table | done, 50 tests pass (55 in all) |
-| 3 | `sensor.c` (ported from HW6) | done, 18 tests pass (73 in all) |
-| 4 | `aux.c` sorted dynamic array | done, 29 tests pass (102 in all) |
-| 5 | the tree inside `store.c` | done, 28 tests pass (130 in all) |
-| 6a | `report.c` | done, 8 tests pass (138 in all) |
-| 6b | `main.c`: replay, clock, trace, `--report` | done, 8 tests pass (146 in all) |
-| 6c | the scenario files and their expected output | done, 11 scenarios pass (157 in all) |
-| last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | 
+| `scenarios/` | 11 scenario files (the 7 required + 6_report_none + 3 extras), each with `.trace` or `.report` | done |
 
 ## How the tests work
 
