@@ -38,7 +38,7 @@ make clean    # removes everything that was built
 | Step | What | Status |
 |---|---|---|
 | 1 | Interfaces: `reading_t`, `record_t`, `store.h`, status word | done, 5 tests pass |
-| 2 | `fsm.c` and its transition table | done, 48 tests pass (53 in all) |
+| 2 | `fsm.c` and its transition table | done, 50 tests pass (55 in all) |
 | 3 | `sensor.c` (ported from HW6) | next |
 | 4 | `aux.c` sorted dynamic array | |
 | 5 | the tree inside `store.c` | |

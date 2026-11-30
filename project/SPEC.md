@@ -58,8 +58,10 @@ keeps the state with action `NONE`.
 | COOKING | `TIME_UP`      | DONE       | `STOP`       |
 | COOKING | `OVERHEAT`     | DONE       | `STOP`       |
 | COOKING | `DOOR_OPEN`    | PAUSED     | `PAUSE`      |
+| COOKING | `ADD_30`       | COOKING    | `ADD_TIME`   |
 | COOKING | `TICK`         | COOKING    | `COUNT_DOWN` |
 | PAUSED  | `OVERHEAT`     | DONE       | `STOP`       |
+| PAUSED  | `ADD_30`       | PAUSED     | `ADD_TIME`   |
 | PAUSED  | `START`        | COOKING    | `START`      |
 | DONE    | `DONE_TIMEOUT` | IDLE       | `CLEAR`      |
 | DONE    | `OVERHEAT`     | DONE       | `STOP`       |
@@ -109,7 +111,11 @@ Each one is tested in `tests/test_fsm.c`, under the same words.
    gives exactly 60 ticks in COOKING.
 3. **START in IDLE** (no time) does nothing.
 4. **ADD_30 and START in the same tick** cook 30 ticks: ADD_30 is handled first.
-5. **ADD_30 while COOKING, PAUSED or DONE** is ignored (rule 1 names only IDLE and SET).
+5. **ADD_30 while COOKING or PAUSED adds 30 ticks**, up to 600, as on a real
+   microwave: rule 1 names only IDLE and SET, and ASSIGNMENT.md lists "ADD_30
+   while PAUSED" as ours to decide. While COOKING, the ADD_30 tick also counts
+   down as usual (+30, then -1). **ADD_30 in DONE is ignored**: the time is up,
+   and DONE goes back to IDLE, where ADD_30 starts a new time.
 6. **START with the door open** is ignored, in every state. It is not saved for
    later: closing the door while START is still held does not resume. START
    has to be pressed again.

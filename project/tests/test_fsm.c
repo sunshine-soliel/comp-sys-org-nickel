@@ -165,7 +165,7 @@ static void test_door_pause_resume(void)
     check(oven_leds(&o) == LED_LAMP, "decision: door open: LAMP on, MAGNETRON off");
 
     run(&o, SW_DOOR_OPEN | SW_ADD_30, ROOM, 1);
-    check(o.state == STATE_PAUSED && o.time_left == 28, "decision: ADD_30 while PAUSED is ignored");
+    check(o.state == STATE_PAUSED && o.time_left == 58, "decision: ADD_30 while PAUSED adds 30 ticks");
 
     run(&o, SW_DOOR_OPEN | SW_START, ROOM, 1);
     check(o.state == STATE_PAUSED, "decision: START with the door open is ignored");
@@ -175,7 +175,22 @@ static void test_door_pause_resume(void)
 
     run(&o, 0, ROOM, 1);
     run(&o, SW_START, ROOM, 1);             // a real press, door closed
-    check(o.state == STATE_COOKING && o.time_left == 27, "rule 2: START with door closed resumes");
+    check(o.state == STATE_COOKING && o.time_left == 57, "rule 2: START with door closed resumes");
+}
+
+static void test_add_while_cooking(void)
+{
+    oven_t o;
+    oven_init(&o);
+    press(&o, SW_ADD_30);
+    press(&o, SW_START);                    // cooking, 28 left
+    oven_step(&o, SW_ADD_30, ROOM);         // +30, and this tick counts down: 57
+    check(o.state == STATE_COOKING && o.time_left == 57, "decision: ADD_30 while COOKING adds 30 ticks");
+
+    o.time_left = 590;
+    oven_step(&o, 0, ROOM);                 // release: 589
+    oven_step(&o, SW_ADD_30, ROOM);         // 589 + 30 = 619 -> 600, then -1
+    check(o.state == STATE_COOKING && o.time_left == 599, "decision: ADD_30 while COOKING stops at 600");
 }
 
 static void test_door_on_last_tick(void)
@@ -247,6 +262,7 @@ int main(void)
     test_start_without_time();
     test_add_and_start_same_tick();
     test_door_pause_resume();
+    test_add_while_cooking();
     test_door_on_last_tick();
     test_door_idle_lamp();
     test_overheat();
