@@ -217,7 +217,37 @@ really read, and binary search finds it.
 
 ## The report
 
-TODO (step 6)
+`./microwave scenario.txt --report` replays the scenario and prints only this
+report (Q4, rate-of-change anomalies), made by `report_print(store, 3.0)` in
+`report.c`, which reads the store through `store.h` only (`store_walk`).
+
+**Definition.** The readings are taken in timestamp order. A reading is an
+**anomaly** if its temperature is **more than** the threshold (3.0 C) above
+the temperature of the reading just before it. Exactly:
+
+    anomaly  <=>  tenths(temp) - tenths(previous temp) > tenths(threshold)
+
+where `tenths(x)` is x in whole tenths of a degree (`lround(x * 10)`: 32.4 -> 324).
+
+- The **first reading** has no previous one and is never an anomaly.
+- A change of **exactly** the threshold is **not** an anomaly ("more than").
+- **Drops** are never anomalies: only rises count.
+- The change is computed in whole tenths, not in float. The readings are
+  rounded to 0.1, so this is exact; in float, 32.4 - 29.4 is 3.0000019, which
+  would wrongly count as more than 3.0.
+- The threshold is a parameter (`REPORT_THRESHOLD_C` is 3.0), also taken to 0.1.
+- The **tick** of a reading is its timestamp minus the first reading's.
+
+**Output**, to stdout:
+
+```
+Report: temperature rose more than 3.0 C since the previous reading
+tick 12  2026-10-06 08:00:12  temp=64.5 rh=50.0  change=+3.5
+1 anomaly in 31 readings
+```
+
+With no anomalies, the middle lines are missing and the last line is
+`No anomalies in 31 readings`. "reading"/"anomaly" are singular for 1.
 
 ## The year 2038
 

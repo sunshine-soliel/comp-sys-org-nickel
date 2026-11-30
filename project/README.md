@@ -22,7 +22,7 @@ make clean    # removes everything that was built
 | `status.h` / `status.c` | pack and unpack the 32-bit status word | done (step 1) |
 | `bits.h` / `bits.c` | `get_field` / `set_field`, copied unchanged from HW1 | done (step 1) |
 | `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | done (step 4) |
-| `report.h` / `report.c` | anomalies: temperature rose more than 3.0 C since the previous reading | step 6 |
+| `report.h` / `report.c` | anomalies: temperature rose more than 3.0 C since the previous reading | done (step 6a) |
 | `main.c` | scenario replay loop, clock, trace, `--report` mode | step 6 |
 | `iom361_r4.h` / `iom361_r4.c` | hardware model, **do not change** | given |
 | `tests/check.h` | the `check()` helper every test uses | done (step 1) |
@@ -32,6 +32,7 @@ make clean    # removes everything that was built
 | `tests/test_sensor.c` | unit tests for the sensor conversion | done (step 3) |
 | `tests/test_aux.c` | unit tests for the sorted array | done (step 4) |
 | `tests/test_store.c` | unit tests for `record_compare` and the tree | done (step 5) |
+| `tests/test_report.c` | unit tests for the report | done (step 6a) |
 | `scenarios/` | 7 scenario files, each with expected output | step 6 |
 
 ## Progress (target: done by 11:59 pm Sun Nov 29)
@@ -43,7 +44,9 @@ make clean    # removes everything that was built
 | 3 | `sensor.c` (ported from HW6) | done, 18 tests pass (73 in all) |
 | 4 | `aux.c` sorted dynamic array | done, 29 tests pass (102 in all) |
 | 5 | the tree inside `store.c` | done, 28 tests pass (130 in all) |
-| 6 | `report.c`, `main.c` replay, scenarios, `make test` passes | next |
+| 6a | `report.c` | done, 8 tests pass (138 in all) |
+| 6b | `main.c`: replay, clock, trace, `--report` | next |
+| 6c | the 7 scenario files and their expected output | |
 | last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | |
 
 ## How the tests work
@@ -86,6 +89,14 @@ Each step adds its own unit test, and one name to `UNIT_TESTS` in the `Makefile`
   `(count - 1) / 2`, so it is always a temperature that was really read.
 - **Binary search reports the first copy** of a repeated value (and, if the
   value is absent, where it would go). `aux_add` uses the same search.
+- **Report format**: a header line, one line per anomaly (tick, time, temp, rh,
+  change), and a summary line. Exact definition in `SPEC.md`.
+- **The report compares in whole tenths of a degree**, so a change of exactly
+  3.0 is never an anomaly (float would make 32.4 - 29.4 = 3.0000019).
+- **The report prints to stdout.** Unit tests check the count it returns;
+  scenario 6 checks the exact text.
+- **The time formatting helper is copied** into `report.c` and `main.c`
+  instead of a shared clock module.
 - **Unit tests come with each step**, not all at the end.
 - **State machine decisions** (event order, START with the door open, overheat
   in every state, and so on) are in `SPEC.md`, under "Decisions where the rules
