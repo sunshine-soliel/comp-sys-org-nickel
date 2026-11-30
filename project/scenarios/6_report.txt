@@ -1,0 +1,27 @@
+# 6_report: replayed with --report. 35 readings that cover every special case
+# of the report. The oven stays IDLE; only the temperature matters.
+#   tick 0   the first reading, never an anomaly
+#   tick 4   +3.0 exactly: not an anomaly
+#   tick 6   +3.1: anomaly
+#   tick 8   -5.0, tick 10 -23.7: drops are never anomalies
+#   tick 12  +3.0 that float would get wrong (29.4 -> 32.4): not an anomaly
+#   tick 14  +7.6 and tick 15 +5.0: two anomalies in a row
+#   tick 17  +2.0 and tick 18 +2.0: 4.0 over two ticks, but no single rise > 3.0
+#   tick 20  +11.0 and tick 25 +3.5: anomalies
+#   between lines the values hold: a change of 0.0
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       50.0   50    0x0
+2       52.0   50    0x0
+4       55.0   50    0x0
+6       58.1   50    0x0
+8       53.1   50    0x0
+10      29.4   50    0x0
+12      32.4   50    0x0
+14      40.0   50    0x0
+15      45.0   50    0x0
+17      47.0   50    0x0
+18      49.0   50    0x0
+20      60.0   50    0x0
+25      63.5   50    0x0
+34      63.5   50    0x0

@@ -1,0 +1,11 @@
+# 6_report_none: replayed with --report. The other special case of the
+# report: 30 readings and no anomalies, so it says so. Rises of 3.0 exactly
+# and smaller only.
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       20.0   50    0x0
+5       23.0   50    0x0        # +3.0 exactly: not an anomaly
+10      25.9   50    0x0        # +2.9
+15      22.0   50    0x0        # a drop
+20      25.0   50    0x0        # +3.0 exactly
+29      25.0   50    0x0

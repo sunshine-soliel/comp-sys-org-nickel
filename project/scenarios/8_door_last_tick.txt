@@ -1,0 +1,15 @@
+# 8_door_last_tick: the door opens on the last tick of cooking, when 1 tick
+# is left. DOOR_OPEN comes before TICK, so the oven is PAUSED with 1 tick
+# left. START with the door closed resumes, the last tick cooks, then DONE.
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       20.0   45    0x0
+1       20.0   45    0x1        # ADD_30: 30
+2       20.0   45    0x0
+3       20.0   45    0x2        # START: COOKING, 29 left after this tick
+4       20.0   45    0x0
+32      20.0   45    0x4        # 1 tick left: door opens -> PAUSED, 1 left
+34      20.0   45    0x0        # door closed
+35      20.0   45    0x2        # START: COOKING, the last tick (0 left)
+36      20.0   45    0x0        # TIME_UP: DONE
+40      20.0   45    0x0

@@ -1,0 +1,11 @@
+# 7_midnight: starts at 23:59:40 and cooks across midnight. The trace shows
+# the date change from 2026-10-06 to 2026-10-07 at tick 20.
+start 1791331180                # 2026-10-06 23:59:40 UTC
+# tick  temp   rh    switches
+0       20.0   45    0x0
+2       20.0   45    0x1        # ADD_30
+3       20.0   45    0x0
+5       20.0   45    0x2        # START: COOKING ticks 5 to 34
+6       20.0   45    0x0
+20      20.0   45    0x0        # 2026-10-07 00:00:00
+40      20.0   45    0x0

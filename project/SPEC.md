@@ -160,6 +160,32 @@ median temp=60.0, found at position 0 of 61 readings
 
 The scenario file is read by `scenario.c`, copied unchanged from HW6.
 
+## Scenario tests
+
+Every `scenarios/NAME.txt` has its expected output next to it: `NAME.trace`
+(trace mode) or `NAME.report` (`--report`). `make test` runs each one and
+compares the output exactly. The expected files were made by running the
+program once, and then checked line by line against this file.
+
+| Scenario | What it shows |
+|---|---|
+| `1_normal` | ADD_30 twice, START, exactly 60 ticks COOKING, 3 ticks DONE, IDLE |
+| `2_growth` | 10 readings: the array grows 4 -> 8 -> 16; median 25.0, found at position 4 (first of two 25.0s) |
+| `3_thresholds` | 89.9 and exactly 90.0 keep cooking, 90.1 -> DONE; humidity 0, 99.9, 50 changes nothing |
+| `4_rule3` | overheat while cooking -> DONE, held while hot, IDLE 3 ticks after the last hot tick, then cooks again |
+| `5_unexpected` | every switch changes at least once in every state; each ignored input is ignored |
+| `6_report` | `--report`, 35 readings: first reading, exactly +3.0, the 29.4 -> 32.4 float case, drops, two in a row, 2.0 + 2.0: 5 anomalies |
+| `6_report_none` | `--report`, 30 readings, no anomalies: says so |
+| `7_midnight` | starts 23:59:40, cooks across midnight: 2026-10-06 23:59:59 -> 2026-10-07 00:00:00 |
+| `8_door_last_tick` | door opens with 1 tick left: PAUSED with 1 left, resume, DONE (decision 7) |
+| `9_add_cooking` | ADD_30 while COOKING adds 30 (that tick still counts down), stops at 600 (decision 5) |
+| `10_add_paused` | ADD_30 while PAUSED adds 30, door open or closed; paused ticks don't count down (decisions 5, 8) |
+
+**Thresholds.** The rules have one threshold: 90.0 C (rule 3). Exactly 90.0
+is **not** above it (the oven keeps cooking); 90.1 is. The rules have **no
+humidity threshold**, so humidity never changes the oven's state; scenario 3
+shows it at 0, 99.9 and 50 %RH while cooking.
+
 ## Status word
 
 | Bits  | Field                       |

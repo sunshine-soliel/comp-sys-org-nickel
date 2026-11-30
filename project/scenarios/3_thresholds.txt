@@ -1,0 +1,19 @@
+# 3_thresholds: the one threshold in the rules, 90.0 C, set to exactly its
+# value. Exactly 90.0 is not "above 90.0": the oven keeps cooking. 90.1 is
+# above: DONE. There is no humidity threshold: 0, 99.9 and 50 %RH while
+# cooking change nothing.
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       20.0   50    0x0
+1       20.0   50    0x1        # ADD_30
+2       20.0   50    0x0
+3       20.0   50    0x2        # START: COOKING
+4       20.0   50    0x0
+5       20.0   0     0x0        # humidity 0: still COOKING
+7       20.0   99.9  0x0        # humidity 99.9 (the sensor's top): still COOKING
+9       20.0   50    0x0
+11      89.9   50    0x0        # just below: COOKING
+13      90.0   50    0x0        # exactly the threshold: still COOKING
+15      90.1   50    0x0        # above: DONE, magnetron off
+16      20.0   50    0x0        # cooled: IDLE 3 ticks after the last hot tick (15 + 3 = 18)
+20      20.0   50    0x0

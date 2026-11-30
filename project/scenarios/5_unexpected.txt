@@ -1,0 +1,43 @@
+# 5_unexpected: every switch changes at least once in every state, including
+# the inputs SPEC.md calls unexpected: START in IDLE, START with the door
+# open, START while COOKING, ADD_30 in DONE, the door in every state.
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       20.0   50    0x0        # IDLE
+1       20.0   50    0x2        # IDLE: START with no time, ignored
+2       20.0   50    0x0
+3       20.0   50    0x4        # IDLE: door open, LAMP on
+4       20.0   50    0x0        # IDLE: door closed
+5       20.0   50    0x1        # IDLE: ADD_30 -> SET, 30
+6       20.0   50    0x0
+7       20.0   50    0x4        # SET: door open, LAMP on
+8       20.0   50    0x6        # SET: START with the door open, ignored
+9       20.0   50    0x4        # SET: START released
+10      20.0   50    0x0        # SET: door closed (START is not remembered)
+11      20.0   50    0x1        # SET: ADD_30 -> 60
+12      20.0   50    0x0
+13      20.0   50    0x2        # SET: START -> COOKING
+14      20.0   50    0x0
+15      20.0   50    0x1        # COOKING: ADD_30 adds 30
+16      20.0   50    0x0
+17      20.0   50    0x2        # COOKING: START again, ignored
+18      20.0   50    0x0
+19      20.0   50    0x4        # COOKING: door open -> PAUSED
+20      20.0   50    0x0        # PAUSED: door closed, still PAUSED
+21      20.0   50    0x1        # PAUSED: ADD_30 adds 30
+22      20.0   50    0x0
+23      20.0   50    0x4        # PAUSED: door open again
+24      20.0   50    0x6        # PAUSED: START with the door open, ignored
+25      20.0   50    0x4
+26      20.0   50    0x0        # PAUSED: door closed
+27      20.0   50    0x2        # PAUSED: START -> COOKING (resume)
+28      20.0   50    0x0
+29      95.0   50    0x0        # COOKING: overheat -> DONE, held while hot
+30      95.0   50    0x1        # DONE: ADD_30, ignored
+31      95.0   50    0x0
+32      95.0   50    0x2        # DONE: START, ignored
+33      95.0   50    0x0
+34      95.0   50    0x4        # DONE: door open, LAMP on
+35      95.0   50    0x0        # DONE: door closed
+36      20.0   50    0x0        # cooled (last hot tick 35): IDLE at 38
+40      20.0   50    0x0

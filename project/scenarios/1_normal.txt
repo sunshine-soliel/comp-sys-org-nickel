@@ -1,0 +1,14 @@
+# 1_normal: normal operation. ADD_30 twice, START, 60 ticks of cooking,
+# DONE for 3 ticks, back to IDLE.
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       20.0   45    0x0
+2       20.0   45    0x1        # ADD_30: SET, 30 ticks
+3       20.0   45    0x0
+4       20.0   45    0x1        # ADD_30 again: 60 ticks
+5       20.0   45    0x0
+6       20.0   45    0x2        # START: COOKING from this tick (ticks 6 to 65)
+7       20.0   45    0x0
+66      20.0   45    0x0        # time up: DONE on ticks 66, 67, 68
+69      20.0   45    0x0        # back to IDLE
+70      20.0   45    0x0

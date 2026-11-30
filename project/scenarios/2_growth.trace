@@ -1,0 +1,11 @@
+2026-10-06 08:00:00 state=IDLE temp=25.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:01 state=IDLE temp=21.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:02 state=IDLE temp=29.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:03 state=IDLE temp=23.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:04 state=IDLE temp=27.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:05 state=IDLE temp=22.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:06 state=IDLE temp=28.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:07 state=IDLE temp=24.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:08 state=IDLE temp=26.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+2026-10-06 08:00:09 state=IDLE temp=25.0 rh=40.0 leds=0x0 status=0x00000000 left=0
+median temp=25.0, found at position 4 of 10 readings

@@ -1,0 +1,20 @@
+# 4_rule3: the cavity overheats while cooking. Above 90.0 C the magnetron
+# turns off and the oven goes to DONE, and stays DONE while it is hot. When
+# it cools, it goes back to IDLE 3 ticks after the last hot tick, and then
+# it can cook again.
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       20.0   50    0x0
+1       20.0   50    0x1        # ADD_30
+2       20.0   50    0x0
+3       20.0   50    0x2        # START: COOKING
+4       20.0   50    0x0
+5       50.0   50    0x0
+7       80.0   50    0x0
+9       95.0   50    0x0        # overheat: DONE
+13      70.0   50    0x0        # cooled (last hot tick 12): IDLE at 15
+17      70.0   50    0x1        # ADD_30: the situation has cleared, SET
+18      70.0   50    0x0
+19      70.0   50    0x2        # START: COOKING again
+20      70.0   50    0x0
+22      70.0   50    0x0

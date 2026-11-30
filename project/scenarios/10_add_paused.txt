@@ -1,0 +1,18 @@
+# 10_add_paused: ADD_30 while PAUSED adds 30 ticks, and a paused tick does
+# not count down. START with the door closed resumes with the new time.
+start 1791273600                # 2026-10-06 08:00:00 UTC
+# tick  temp   rh    switches
+0       20.0   45    0x0
+1       20.0   45    0x1        # ADD_30: SET, 30
+2       20.0   45    0x0
+3       20.0   45    0x2        # START: COOKING, 29 left
+4       20.0   45    0x0        # 28 left
+6       20.0   45    0x4        # door opens: PAUSED, 27 left (kept)
+7       20.0   45    0x5        # PAUSED: ADD_30 with the door open: 57
+8       20.0   45    0x4
+9       20.0   45    0x0        # door closed: still PAUSED, 57
+10      20.0   45    0x1        # PAUSED: ADD_30 with the door closed: 87
+11      20.0   45    0x0
+12      20.0   45    0x2        # START: COOKING, 86 left
+13      20.0   45    0x0
+15      20.0   45    0x0
