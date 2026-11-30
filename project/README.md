@@ -53,7 +53,7 @@ make clean    # removes everything that was built
 | 6a | `report.c` | done, 8 tests pass (138 in all) |
 | 6b | `main.c`: replay, clock, trace, `--report` | done, 8 tests pass (146 in all) |
 | 6c | the scenario files and their expected output | done, 11 scenarios pass (157 in all) |
-| last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | drafted, in review (TODOs in `AI_USAGE.md` are yours) |
+| last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | 
 
 ## How the tests work
 
