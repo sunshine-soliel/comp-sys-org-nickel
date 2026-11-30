@@ -10,7 +10,7 @@ OBJS   = $(SRCS:.c=.o)
 HDRS   = sensor.h fsm.h store.h aux.h report.h status.h bits.h iom361_r4.h
 
 # One line per unit test program; each step adds its own
-UNIT_TESTS = tests/test_status tests/test_fsm
+UNIT_TESTS = tests/test_status tests/test_fsm tests/test_sensor
 
 all: microwave
 
@@ -20,7 +20,7 @@ microwave: $(OBJS)
 main.o: main.c $(HDRS)
 	$(CC) $(CFLAGS) -c main.c -o main.o
 
-sensor.o: sensor.c sensor.h iom361_r4.h
+sensor.o: sensor.c sensor.h bits.h iom361_r4.h
 	$(CC) $(CFLAGS) -c sensor.c -o sensor.o
 
 fsm.o: fsm.c fsm.h
@@ -55,6 +55,9 @@ tests/test_status: tests/test_status.c tests/check.h status.c status.h bits.c bi
 
 tests/test_fsm: tests/test_fsm.c tests/check.h fsm.c fsm.h
 	$(CC) $(CFLAGS) $(SAN) tests/test_fsm.c fsm.c -o tests/test_fsm $(LDLIBS)
+
+tests/test_sensor: tests/test_sensor.c tests/check.h sensor.c sensor.h bits.c bits.h iom361_r4.c iom361_r4.h fsm.h
+	$(CC) $(CFLAGS) $(SAN) tests/test_sensor.c sensor.c bits.c iom361_r4.c -o tests/test_sensor $(LDLIBS)
 
 test: microwave tests/microwave_san $(UNIT_TESTS)
 	sh tests/run_tests.sh tests/microwave_san $(UNIT_TESTS)
