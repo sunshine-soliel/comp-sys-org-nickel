@@ -18,8 +18,7 @@ make clean    # removes everything that was built
 |---|---|---|
 | `sensor.h` | `reading_t`: timestamp, temperature, humidity | done (step 1) |
 | `sensor.c` | reads TEMP_REG and HUMID_REG, converts, rounds to 0.1 | step 3 |
-| `fsm.h` | the five states | done (step 1) |
-| `fsm.h` / `fsm.c` | events, transition table, `fsm_next()` | step 2 |
+| `fsm.h` / `fsm.c` | states, events, transition table, `fsm_next()`; turns switches and temperature into events (`oven_step`); LEDs and RGB colors | done (step 2) |
 | `store.h` | `record_t` and the store functions (opaque type) | done (step 1) |
 | `store.c` | the binary search tree inside | step 5 |
 | `status.h` / `status.c` | pack and unpack the 32-bit status word | done (step 1) |
@@ -31,6 +30,7 @@ make clean    # removes everything that was built
 | `tests/check.h` | the `check()` helper every test uses | done (step 1) |
 | `tests/run_tests.sh` | runs every test and prints one total line | done (step 1) |
 | `tests/test_status.c` | unit tests for the status word | done (step 1) |
+| `tests/test_fsm.c` | unit tests for the state machine: every rule and every decision in `SPEC.md` | done (step 2) |
 | `scenarios/` | 7 scenario files, each with expected output | step 6 |
 
 ## Progress (target: done by 11:59 pm Sun Nov 29)
@@ -38,8 +38,8 @@ make clean    # removes everything that was built
 | Step | What | Status |
 |---|---|---|
 | 1 | Interfaces: `reading_t`, `record_t`, `store.h`, status word | done, 5 tests pass |
-| 2 | `fsm.c` and its transition table | next |
-| 3 | `sensor.c` (ported from HW6) | |
+| 2 | `fsm.c` and its transition table | done, 48 tests pass (53 in all) |
+| 3 | `sensor.c` (ported from HW6) | next |
 | 4 | `aux.c` sorted dynamic array | |
 | 5 | the tree inside `store.c` | |
 | 6 | `report.c`, `main.c` replay, scenarios, `make test` passes | |
@@ -69,3 +69,6 @@ Each step adds its own unit test, and one name to `UNIT_TESTS` in the `Makefile`
 - **`store_walk` passes a `void *ctx`** to the callback, so `report.c` can
   remember the previous reading without a global variable.
 - **Unit tests come with each step**, not all at the end.
+- **State machine decisions** (event order, START with the door open, overheat
+  in every state, and so on) are in `SPEC.md`, under "Decisions where the rules
+  are silent". Each one has a test in `tests/test_fsm.c` with the same words.

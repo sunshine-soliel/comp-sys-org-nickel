@@ -10,16 +10,166 @@
 | PAUSED  | cooking interrupted with time remaining |
 | DONE    | time up                                 |
 
-## Events (first draft)
+## Events
 
-| Event         | Comes from                                                     |
-|---------------|----------------------------------------------------------------|
-| ADD_30        | ADD_30 switch goes from 0 to 1 (press)                         |
-| START         | START switch goes from 0 to 1 (press)                          |
-| DOOR_OPENED   | DOOR_OPEN switch is on (level)                                 |
-| DOOR_CLOSED   | DOOR_OPEN switch is off (level)                                |
-| TICK          | one second passes, time remaining goes down by 1 while cooking |
-| TIME_UP       | time remaining reaches 0 while cooking                         |
-| OVERHEAT      | cavity temperature above 90.0 C (rule 3)                       |
-| DONE_TIMEOUT  | 3 ticks have passed in DONE                                    |
+Every tick, `oven_events()` in `fsm.c` turns the switch register and the
+temperature into a list of events, **in this order**, and `oven_step()` runs
+each one through the transition table. Each event sees the state that the one
+before it left behind.
 
+| # | Event          | Comes from                                                        |
+|---|----------------|-------------------------------------------------------------------|
+| 1 | `TIME_UP`      | state is COOKING and the time left reached 0 on the last tick     |
+| 2 | `DONE_TIMEOUT` | state is DONE and it has counted 3 ticks                          |
+| 3 | `OVERHEAT`     | temperature above 90.0 C (90.0 itself is not), every tick it stays above |
+| 4 | `DOOR_OPEN`    | DOOR_OPEN switch on (level), every tick it stays on               |
+| 5 | `ADD_30`       | ADD_30 switch goes from 0 to 1 (press)                            |
+| 6 | `START`        | START switch goes from 0 to 1 (press) **and the door is closed**  |
+| 7 | `TICK`         | one second passes (every tick, last)                              |
+
+The draft had `DOOR_CLOSED`. It is gone: no transition needs it, because
+START is what resumes, and START only exists with the door closed.
+
+## Actions
+
+| Action       | What it does                                                        |
+|--------------|---------------------------------------------------------------------|
+| `NONE`       | nothing                                                             |
+| `ADD_TIME`   | time left += 30, at most 600                                        |
+| `START`      | magnetron on (MAGNETRON follows from COOKING)                       |
+| `PAUSE`      | magnetron off, time left kept                                       |
+| `COUNT_DOWN` | time left -= 1                                                      |
+| `STOP`       | magnetron off, time left = 0, DONE starts counting its 3 ticks at 0 |
+| `COUNT_DONE` | DONE ticks += 1                                                     |
+| `CLEAR`      | time left = 0, DONE ticks = 0                                       |
+
+## Transition table
+
+The table in `fsm.c` is this table, cell for cell. A cell not listed here
+keeps the state with action `NONE`.
+
+| State   | Event          | Next state | Action       |
+|---------|----------------|------------|--------------|
+| IDLE    | `OVERHEAT`     | DONE       | `STOP`       |
+| IDLE    | `ADD_30`       | SET        | `ADD_TIME`   |
+| SET     | `OVERHEAT`     | DONE       | `STOP`       |
+| SET     | `ADD_30`       | SET        | `ADD_TIME`   |
+| SET     | `START`        | COOKING    | `START`      |
+| COOKING | `TIME_UP`      | DONE       | `STOP`       |
+| COOKING | `OVERHEAT`     | DONE       | `STOP`       |
+| COOKING | `DOOR_OPEN`    | PAUSED     | `PAUSE`      |
+| COOKING | `TICK`         | COOKING    | `COUNT_DOWN` |
+| PAUSED  | `OVERHEAT`     | DONE       | `STOP`       |
+| PAUSED  | `START`        | COOKING    | `START`      |
+| DONE    | `DONE_TIMEOUT` | IDLE       | `CLEAR`      |
+| DONE    | `OVERHEAT`     | DONE       | `STOP`       |
+| DONE    | `TICK`         | DONE       | `COUNT_DONE` |
+
+## Drawing
+
+```
+                 ADD_30                 ADD_30 (+30, max 600)
+      +--------+ -----------> +-------+ ----+
+      |  IDLE  |              |  SET  | <---+
+      +--------+              +-------+
+          ^                       |
+          |                       | START (door closed)
+          | DONE_TIMEOUT          v
+          | (3 ticks)        +---------+  TICK: time left - 1
+      +--------+   TIME_UP   |         | ----+
+      |  DONE  | <---------- | COOKING | <---+
+      +--------+             |         |
+       ^  ^  |               +---------+
+       |  |  | TICK:            |    ^
+       |  |  | count         DOOR_OPEN | START (door closed)
+       |  +--+                  v    |
+       |                     +---------+
+       |                     | PAUSED  |
+       |                     +---------+
+       |
+       +---- OVERHEAT (> 90.0 C) from every state, DONE included
+```
+
+## Where events are made, and why
+
+The code that turns the switch register and the reading into events is in
+`fsm.c` (`oven_events`), not in `main.c`. It takes the switch register and
+the temperature as plain numbers, so it never touches iom361, and
+`tests/test_fsm.c` can test every decision below without a scenario file.
+`main.c` stays a short loop: read, `oven_step`, write, store.
+
+## Decisions where the rules are silent
+
+Each one is tested in `tests/test_fsm.c`, under the same words.
+
+1. **Order inside a tick** is the event table above: what the last tick left
+   behind, then safety (heat, door), then the buttons, then the second passing.
+2. **START cooks from the same tick.** The tick START is pressed is the first
+   tick of cooking, and DONE comes on the tick after the last one. ADD_30 twice
+   gives exactly 60 ticks in COOKING.
+3. **START in IDLE** (no time) does nothing.
+4. **ADD_30 and START in the same tick** cook 30 ticks: ADD_30 is handled first.
+5. **ADD_30 while COOKING, PAUSED or DONE** is ignored (rule 1 names only IDLE and SET).
+6. **START with the door open** is ignored, in every state. It is not saved for
+   later: closing the door while START is still held does not resume. START
+   has to be pressed again.
+7. **The door opens on the last tick of cooking** (1 tick left): DOOR_OPEN
+   comes before TICK, so the oven is PAUSED with 1 tick left. If the time ran
+   out on the tick before, TIME_UP comes first and the oven is DONE; the door
+   then changes nothing.
+8. **A paused tick does not count down**, including the tick the door opens.
+9. **Door open in IDLE, SET or DONE** changes no state, but lights the LAMP.
+10. **LAMP** is on while COOKING or while the door is open. **MAGNETRON** is on
+    only while COOKING.
+11. **Rule 3 applies in every state**: above 90.0 C the oven goes to DONE and
+    the time left is cleared, also from IDLE and SET, so it cannot be started hot.
+12. **DONE holds while it is hot**: every tick above 90.0 C restarts DONE's
+    count, so the oven goes back to IDLE 3 ticks after the last hot tick.
+13. **Exactly 90.0 C is not overheated** (the rule says "above").
+14. **The time cap**: ADD_30 at 600 stays at 600 (no error).
+
+## Status word
+
+| Bits  | Field                       |
+|-------|-----------------------------|
+| 2..0  | state: IDLE 0, SET 1, COOKING 2, PAUSED 3, DONE 4 |
+| 3     | MAGNETRON                   |
+| 4     | LAMP                        |
+| 5     | time remaining is not zero  |
+| 31..6 | unused, always 0            |
+
+Example: COOKING with MAGNETRON, LAMP and time left = `0x0000003A`.
+
+## RGB color of each state
+
+| State   | Color  | R, G, B       |
+|---------|--------|---------------|
+| IDLE    | white  | 255, 255, 255 |
+| SET     | blue   | 0, 0, 255     |
+| COOKING | red    | 255, 0, 0     |
+| PAUSED  | yellow | 255, 255, 0   |
+| DONE    | green  | 0, 255, 0     |
+
+## record_t, and the shape of the tree
+
+TODO (step 5)
+
+## How the sorted array stays sorted, and why
+
+TODO (step 4)
+
+## The report
+
+TODO (step 6)
+
+## The year 2038
+
+TODO (step 6)
+
+## The states we were given
+
+TODO (buffer)
+
+## Sorted dynamic array compared with an alternative
+
+TODO (step 4)
