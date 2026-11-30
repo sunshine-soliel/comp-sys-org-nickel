@@ -1,0 +1,71 @@
+# Project 12: Microwave oven (ECE 361, Fall 2026)
+
+Sierra Nickel. Device type B (process sequencer), key K1 (BST by timestamp),
+second structure S5 (sorted dynamic array + binary search), report Q4
+(rate-of-change anomalies). Full spec: `ASSIGNMENT.md`. Decisions: `SPEC.md`.
+
+## Build and run
+
+```
+make          # builds ./microwave
+make test     # builds and runs every test, ends with "N passed, M failed"
+make clean    # removes everything that was built
+```
+
+## Files
+
+| File | What it does | Status |
+|---|---|---|
+| `sensor.h` | `reading_t`: timestamp, temperature, humidity | done (step 1) |
+| `sensor.c` | reads TEMP_REG and HUMID_REG, converts, rounds to 0.1 | step 3 |
+| `fsm.h` | the five states | done (step 1) |
+| `fsm.h` / `fsm.c` | events, transition table, `fsm_next()` | step 2 |
+| `store.h` | `record_t` and the store functions (opaque type) | done (step 1) |
+| `store.c` | the binary search tree inside | step 5 |
+| `status.h` / `status.c` | pack and unpack the 32-bit status word | done (step 1) |
+| `bits.h` / `bits.c` | `get_field` / `set_field`, copied unchanged from HW1 | done (step 1) |
+| `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | step 4 |
+| `report.h` / `report.c` | anomalies: temperature rose more than 3.0 C since the previous reading | step 6 |
+| `main.c` | scenario replay loop, clock, trace, `--report` mode | step 6 |
+| `iom361_r4.h` / `iom361_r4.c` | hardware model, **do not change** | given |
+| `tests/check.h` | the `check()` helper every test uses | done (step 1) |
+| `tests/run_tests.sh` | runs every test and prints one total line | done (step 1) |
+| `tests/test_status.c` | unit tests for the status word | done (step 1) |
+| `scenarios/` | 7 scenario files, each with expected output | step 6 |
+
+## Progress (target: done by 11:59 pm Sun Nov 29)
+
+| Step | What | Status |
+|---|---|---|
+| 1 | Interfaces: `reading_t`, `record_t`, `store.h`, status word | done, 5 tests pass |
+| 2 | `fsm.c` and its transition table | next |
+| 3 | `sensor.c` (ported from HW6) | |
+| 4 | `aux.c` sorted dynamic array | |
+| 5 | the tree inside `store.c` | |
+| 6 | `report.c`, `main.c` replay, scenarios, `make test` passes | |
+| last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | |
+
+## How the tests work
+
+Each unit test prints one `PASS:` or `FAIL:` line per check.
+`tests/run_tests.sh` runs them all (and, from step 6 on, every scenario),
+counts the lines, and prints `N passed, M failed`. Tests are built with
+`-fsanitize=address,undefined`; a program the sanitizer stops counts as a
+FAIL. `make test` fails if anything failed.
+
+Each step adds its own unit test, and one name to `UNIT_TESTS` in the `Makefile`.
+
+## Decisions
+
+- **Status word** (`status.h`): bits 2..0 state, bit 3 MAGNETRON, bit 4 LAMP,
+  bit 5 time remaining is not zero, bits 31..6 always 0.
+- **State numbers**: IDLE 0, SET 1, COOKING 2, PAUSED 3, DONE 4 (fit in 3 bits).
+- **Status word module**: its own `status.[ch]`, so it can be tested alone.
+- **No temporary array store**: `store.c` gets the tree directly in step 5.
+- **`store_insert` rejects a duplicate timestamp** (returns -1): timestamps
+  are unique, so a duplicate means a bug in main.
+- **`store_find` takes a `time_t`**, builds a temporary record, and compares with
+  `record_compare`, so the order is decided in exactly one function.
+- **`store_walk` passes a `void *ctx`** to the callback, so `report.c` can
+  remember the previous reading without a global variable.
+- **Unit tests come with each step**, not all at the end.

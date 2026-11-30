@@ -1,2 +1,7 @@
 microwave
 *.o
+# everything built in tests/ (keep only the sources and the script)
+tests/*
+!tests/*.c
+!tests/*.h
+!tests/*.sh
