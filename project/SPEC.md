@@ -162,7 +162,27 @@ TODO (step 5)
 
 ## How the sorted array stays sorted, and why
 
-TODO (step 4)
+`aux.c` keeps the array sorted on **every add**. `aux_add` runs the same binary
+search as `aux_search` to find the first position whose value is >= the new
+one, moves every value from there one place right with `memmove`, and writes
+the new value into the gap. The array starts with room for 4 values and
+doubles (`realloc`) when it is full.
+
+Why on every add, and not fill-then-sort-once:
+
+- The sheet asks for "add a value (keeping the array sorted)": with sort-once,
+  add would not keep it sorted, and a search before the sort would be wrong.
+- The array is sorted at every moment, so `main` (and the tests) can search
+  it at any time, not only after a final sort.
+- The cost is O(n) moves per add, O(n^2) for a whole run. A run is at most a
+  few hundred readings, so that is a few tens of thousands of float moves:
+  nothing, next to printing the trace.
+
+Repeated temperatures are all kept. Binary search reports the **first** copy,
+so the answer for the same array is always the same. The **median** is the
+value at position `(count - 1) / 2`: the middle one, or with an even count the
+lower of the two middle ones, so that it is always a temperature that was
+really read, and binary search finds it.
 
 ## The report
 

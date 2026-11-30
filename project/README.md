@@ -22,7 +22,7 @@ make clean    # removes everything that was built
 | `store.c` | the binary search tree inside | step 5 |
 | `status.h` / `status.c` | pack and unpack the 32-bit status word | done (step 1) |
 | `bits.h` / `bits.c` | `get_field` / `set_field`, copied unchanged from HW1 | done (step 1) |
-| `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | step 4 |
+| `aux.h` / `aux.c` | sorted dynamic array of temperatures, binary search, median | done (step 4) |
 | `report.h` / `report.c` | anomalies: temperature rose more than 3.0 C since the previous reading | step 6 |
 | `main.c` | scenario replay loop, clock, trace, `--report` mode | step 6 |
 | `iom361_r4.h` / `iom361_r4.c` | hardware model, **do not change** | given |
@@ -31,6 +31,7 @@ make clean    # removes everything that was built
 | `tests/test_status.c` | unit tests for the status word | done (step 1) |
 | `tests/test_fsm.c` | unit tests for the state machine: every rule and every decision in `SPEC.md` | done (step 2) |
 | `tests/test_sensor.c` | unit tests for the sensor conversion | done (step 3) |
+| `tests/test_aux.c` | unit tests for the sorted array | done (step 4) |
 | `scenarios/` | 7 scenario files, each with expected output | step 6 |
 
 ## Progress (target: done by 11:59 pm Sun Nov 29)
@@ -40,8 +41,8 @@ make clean    # removes everything that was built
 | 1 | Interfaces: `reading_t`, `record_t`, `store.h`, status word | done, 5 tests pass |
 | 2 | `fsm.c` and its transition table | done, 50 tests pass (55 in all) |
 | 3 | `sensor.c` (ported from HW6) | done, 18 tests pass (73 in all) |
-| 4 | `aux.c` sorted dynamic array | next |
-| 5 | the tree inside `store.c` | |
+| 4 | `aux.c` sorted dynamic array | done, 29 tests pass (102 in all) |
+| 5 | the tree inside `store.c` | next |
 | 6 | `report.c`, `main.c` replay, scenarios, `make test` passes | |
 | last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | |
 
@@ -74,6 +75,12 @@ Each step adds its own unit test, and one name to `UNIT_TESTS` in the `Makefile`
   the status word.
 - **`sensor_read` changes nothing on failure**: it returns iom361's code (1 wrong
   base, 5 not initialized) or -1 for a NULL reading, and leaves `*r` as it was.
+- **The sorted array is sorted on every add** (binary search finds the spot,
+  bigger values shift right), so search works at any moment. Reasons in `SPEC.md`.
+- **Median with an even count is the lower middle value**, position
+  `(count - 1) / 2`, so it is always a temperature that was really read.
+- **Binary search reports the first copy** of a repeated value (and, if the
+  value is absent, where it would go). `aux_add` uses the same search.
 - **Unit tests come with each step**, not all at the end.
 - **State machine decisions** (event order, START with the door open, overheat
   in every state, and so on) are in `SPEC.md`, under "Decisions where the rules
