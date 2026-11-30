@@ -37,6 +37,8 @@ make clean    # removes everything that was built
 | `tests/test_store.c` | unit tests for `record_compare` and the tree | done (step 5) |
 | `tests/test_report.c` | unit tests for the report | done (step 6a) |
 | `tests/test_clock.c` | unit tests for the clock; includes `main.c`, built with `-DTESTING` | done (step 6b) |
+| `SPEC.md` | every answer the sheet asks for | done |
+| `AI_USAGE.md` | which AI tools were used, for what, and what they got wrong | drafted |
 | `scenarios/` | 11 scenario files (the 7 required + 6_report_none + 3 extras), each with `.trace` or `.report` | done (step 6c) |
 
 ## Progress (target: done by 11:59 pm Sun Nov 29)
@@ -51,7 +53,7 @@ make clean    # removes everything that was built
 | 6a | `report.c` | done, 8 tests pass (138 in all) |
 | 6b | `main.c`: replay, clock, trace, `--report` | done, 8 tests pass (146 in all) |
 | 6c | the scenario files and their expected output | done, 11 scenarios pass (157 in all) |
-| last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | next |
+| last | finish `SPEC.md`, write `AI_USAGE.md`, check a fresh clone | drafted, in review (TODOs in `AI_USAGE.md` are yours) |
 
 ## How the tests work
 

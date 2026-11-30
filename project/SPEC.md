@@ -70,26 +70,27 @@ keeps the state with action `NONE`.
 ## Drawing
 
 ```
-                 ADD_30                 ADD_30 (+30, max 600)
-      +--------+ -----------> +-------+ ----+
-      |  IDLE  |              |  SET  | <---+
-      +--------+              +-------+
-          ^                       |
-          |                       | START (door closed)
-          | DONE_TIMEOUT          v
-          | (3 ticks)        +---------+  TICK: time left - 1
-      +--------+   TIME_UP   |         | ----+
-      |  DONE  | <---------- | COOKING | <---+
-      +--------+             |         |
-       ^  ^  |               +---------+
-       |  |  | TICK:            |    ^
-       |  |  | count         DOOR_OPEN | START (door closed)
-       |  +--+                  v    |
-       |                     +---------+
-       |                     | PAUSED  |
-       |                     +---------+
-       |
-       +---- OVERHEAT (> 90.0 C) from every state, DONE included
+                    ADD_30                      ADD_30: +30 (max 600)
+       +--------+ ------------> +--------+ ---+
+       |  IDLE  |               |  SET   |    |
+       +--------+               +--------+ <--+
+           ^                        |
+           |                        | START (door closed)
+           | DONE_TIMEOUT           v
+           | (after 3 ticks)   +---------+ ---+ TICK: time left - 1
+       +--------+   TIME_UP    |         |    | ADD_30: +30 (max 600)
+       |  DONE  | <----------- | COOKING | <--+
+       +--------+              |         |
+         |    ^                +---------+
+         |    |                  |     ^
+         +----+       DOOR_OPEN  |     | START (door closed)
+     TICK: count                 v     |
+     OVERHEAT: count from 0    +---------+ ---+
+                               | PAUSED  |    | ADD_30: +30 (max 600)
+                               +---------+ <--+
+
+   OVERHEAT (above 90.0 C) goes to DONE from every state.
+   DONE stays while it is hot, and goes to IDLE 3 ticks after the last hot tick.
 ```
 
 ## Where events are made, and why
@@ -303,12 +304,67 @@ With no anomalies, the middle lines are missing and the last line is
 
 ## The year 2038
 
-TODO (step 6)
+A signed 32-bit `time_t` holds at most 2^31 - 1 = 2147483647 seconds, which is
+**2038-01-19 03:14:07 UTC**. One second later it wraps to -2^31, which is
+**1901-12-13 20:45:52 UTC** (checked with a small test program). If my
+device's `time_t` were 32 bits and a run crossed that second:
+
+- **The trace** would jump from 2038-01-19 03:14:07 back to 1901-12-13 20:45:52.
+- **The store** would put every later record *before* all the earlier ones,
+  because `record_compare` sees a smaller timestamp. The tree would still be a
+  valid BST, but its in-order walk would no longer be the order of the run.
+- **The report** would walk the readings in that wrong order, so "the previous
+  reading" would be the wrong one, the first reading would be a 1901 one, and
+  every tick (timestamp minus the first one) would be wrong by about 4.3 billion.
+- **The clock**, `start + tick`, would overflow a signed 32-bit number, which
+  is undefined behavior in C (in practice it wraps as above). A scenario could
+  not even give a start time after 2038, since it would not fit in `time_t`.
+- **The state machine would keep working.** `fsm.c` counts ticks with
+  `time_left` and `done_ticks` instead of subtracting timestamps, so cooking,
+  pausing, overheat and DONE's 3 ticks would still behave correctly. The
+  sorted array only holds temperatures, so the median would be right too.
+
+The fix is a 64-bit `time_t`, which is what this project uses: `time_t` is 8
+bytes with gcc on 64-bit Linux and macOS, enough for about 292 billion years.
 
 ## The states we were given
 
-TODO (buffer)
+The five states cover rules 1 and 2 well, but I think they are missing one:
+DONE does two different jobs. It means "the time is up" (rule 2) and also "the
+cavity is too hot" (rule 3), and nothing in the trace, the status word or the
+RGB color tells the two apart: both show `state=DONE`, status `0x00000004`,
+green. Rule 3 also needs behavior that DONE alone does not have: the oven has
+to stay stopped as long as it is hot. I made that work by restarting DONE's
+3-tick count on every hot tick (`OVERHEAT` -> `STOP` in the DONE row), which
+works but hides an important safety behavior inside a counter. A sixth state,
+`OVERHEAT`, would make it visible: every state goes to OVERHEAT above 90.0 C,
+OVERHEAT stays while it is hot, and leaves to DONE (or IDLE) when it cools.
+That is one more row and one more column in the table, the 3-bit state field
+already has room for it (values 5 to 7 are unused), and it could get its own
+color, for example orange. I kept the five states because the sheet gives
+them, but with OVERHEAT the trace would say why the oven stopped.
 
 ## Sorted dynamic array compared with an alternative
 
-TODO (step 4)
+The alternative is an **AVL tree** of temperatures: a binary search tree that
+rotates after an insert so that the two sides of every node differ in height
+by at most 1, keeping the height about log2(n).
+
+| Operation | Sorted dynamic array (mine) | AVL tree |
+|---|---|---|
+| add a value | O(n): O(log n) binary search for the spot, then shift up to n values (growing is amortized O(1)) | O(log n): walk down, then at most a few rotations on the way back |
+| search | O(log n) binary search | O(log n) walk down |
+| median | O(1): the value at position (n - 1) / 2 | O(n): an in-order walk to the middle (O(log n) only if every node also stores its subtree's size) |
+| count | O(1) | O(1) with a counter |
+| memory per value | 4 bytes (one float), plus up to 2x unused room after doubling | a node: the float, two pointers and a height, about 24 bytes |
+
+The AVL tree wins on adding: O(log n) instead of O(n). My array wins on the
+median, on memory, and on simplicity: no rotations, the values sit next to
+each other in memory, and the median is one index. For this device the array
+is the better choice: a run is a few hundred readings, each added once, and
+the median is asked once at the end, so the O(n) shift costs a few thousand
+moves in total and the AVL tree's faster add would not be noticed. An AVL tree
+would be worth it for a long-running device that adds many readings and asks
+for order statistics all the time. It is also the textbook fix for the
+store's tree shape (step 5), where I chose rebuilding instead, for the same
+reason: it is simpler, and fast enough here.
